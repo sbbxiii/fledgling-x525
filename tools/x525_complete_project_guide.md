@@ -277,3 +277,18 @@ generateX525Report;
   * **Resource Safety & Crash Prevention**: Robust `onCleanup` figure garbage collection and video overwriting protections installed across video generators to prevent memory pressure.
   * **Local Snapshot**: Archived in local version control as base commit `3927a90` (`master`).
 
+### Milestone: Full 3D Flight & Yaw Telemetry Implementation (2026-10-29)
+* **Status**: Implemented & ready for simulation.
+* **New Maneuver Profile**:
+  * **Takeoff**: Smooth quintic ascent to $z = 1.0\text{ m}$.
+  * **Lateral Right**: Translation along $+x$ ($x = 1.0\text{ m}$).
+  * **Longitudinal Forward**: Translation along $+y$ ($y = 1.0\text{ m}$).
+  * **Active Heading Yaw**: $45^\circ$ heading turn under geometric $SO(3)$ attitude control.
+  * **Coordinated Return**: Simultaneous 3D translation & heading reset to origin ($x=0, y=0, \psi=0^\circ$).
+  * **Touchdown**: Soft descent to ground.
+* **Telemetry & Visualization Updates**:
+  * **Telemetry Bar**: Re-engineered 6-column layout displaying live $x$ (blue), $y$ (green), $z$ (red), and $\psi$ heading (purple).
+  * **Real-Time Plot**: Added live green $y(t)$ curve, target reference, and moving marker dot.
+  * **Dynamic Camera**: Enabled smooth 3D camera tracking (`S.camera.follow = true`) across both dashboard and 16:9 cinematic videos.
+  * **Plotting & Analytics**: Attitude graph now includes dashed reference tracking for yaw angle; phase shading colorizes forward and yaw stages.
+

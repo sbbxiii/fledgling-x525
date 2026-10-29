@@ -21,6 +21,7 @@ tau = zeros(4,1);
 
 out.t = (0:N)'*Ts;
 [out.p, out.v, out.pRef, out.eul] = deal(zeros(N+1,3));
+out.yawRef = zeros(N+1,1);
 [out.Omega, out.OmegaCmd, out.tau, out.theta] = deal(zeros(N+1,4));
 out.R = zeros(3,3,N+1);
 
@@ -37,6 +38,7 @@ for k = 0:N
 
     i = k + 1;
     out.p(i,:) = p.'; out.v(i,:) = v.'; out.pRef(i,:) = pRef.';
+    out.yawRef(i,1) = yawRef;
     out.R(:,:,i) = R; out.eul(i,:) = rotmToEulZYX(R);
     out.Omega(i,:) = Om.'; out.OmegaCmd(i,:) = OmCmd.'; out.tau(i,:) = tau.';
     out.theta(i,:) = x(18:21).';

@@ -95,7 +95,7 @@ lightTheme(fig);
 % px(x, y, w, h): figure pixels (top-left origin) -> normalized position
 px = @(x, yy, w, hh) [x/W, 1 - (yy + hh)/H, w/W, hh/H];
 tb = @(pos, s, varargin) annotation(fig, 'textbox', pos, 'String', s, ...
-    'EdgeColor', 'none', 'Color', c.text, varargin{:});
+    'EdgeColor', 'none', 'Color', c.text, 'Margin', 0, varargin{:});
 sep = @(yy, col) annotation(fig, 'line', [0 1], 1 - [yy yy]/H, 'Color', col, 'LineWidth', 1);
 
 %% ---- 3-D view: rendered in its own figure, pasted in as an image ---------
@@ -213,17 +213,18 @@ tele = S.panels.telemetry;
 if tele
     y0 = top.telemetry;
     sep(y0+2, [0.85 0.85 0.87]);
-    lab = @(x, s) tb(px(x, y0+8, 140, 20), s, 'FontName', 'Arial', 'FontSize', 10);
-    val = @(x, col) tb(px(x, y0+24, 150, 30), '', 'FontName', 'Arial', 'FontSize', 16, 'Color', col);
-    lab(14, 'time'); hT = val(14, c.text);
-    lab(306, 'x lateral');  hX = val(306, c.xLine);
-    lab(424, 'z altitude'); hZ = val(424, c.zLine);
-    lab(546, 'tilt');       hTilt = val(540, c.text);
-    lab(630, 'rotor \Omega'); hOm = val(632, c.text);
-    set([hX hZ], 'FontWeight', 'bold');
-    hPill = tb(px(116, y0+20, 104, 26), '', 'BackgroundColor', c.subtle, 'Color', 'w', ...
-        'FontName', 'Arial', 'FontWeight', 'bold', 'FontSize', 10, 'HorizontalAlignment', 'center', ...
-        'VerticalAlignment', 'middle', 'Margin', 1);
+    lab = @(x, s) tb(px(x, y0+8, 82, 16), s, 'FontName', 'Arial', 'FontSize', 9, 'Color', [0.42 0.45 0.50]);
+    val = @(x, col) tb(px(x, y0+24, 82, 28), '', 'FontName', 'Arial', 'FontSize', 13.5, 'FontWeight', 'bold', 'Color', col);
+    lab(14, 'time');        hT = val(14, c.text);
+    lab(204, 'x lateral');  hX = val(204, c.xLine);
+    lab(288, 'y forward');  hY = val(288, c.yLine);
+    lab(372, 'z altitude'); hZ = val(372, c.zLine);
+    lab(456, 'yaw \psi');   hYaw = val(456, c.yawLine);
+    lab(538, 'tilt');       hTilt = val(538, c.text);
+    lab(620, 'rotor \Omega'); hOm = val(620, c.text);
+    hPill = tb(px(86, y0+18, 108, 25), '', 'BackgroundColor', c.subtle, 'Color', 'w', ...
+        'FontName', 'Arial', 'FontWeight', 'bold', 'FontSize', 9, 'HorizontalAlignment', 'center', ...
+        'VerticalAlignment', 'middle', 'Margin', 0);
     sep(y0+60, [0.85 0.85 0.87]);
 end
 
@@ -238,30 +239,36 @@ if plt
     try, axp.Toolbar.Visible = 'off'; catch, end
     hold(axp, 'on');
     xlim(axp, [0 P.mission.tEnd]); ylim(axp, [-1.3 1.35]);
-    xticks(axp, 0:1:P.mission.tEnd); yticks(axp, -1:0.5:1);
+    xticks(axp, 0:2:P.mission.tEnd); yticks(axp, -1:0.5:1);
     xlabel(axp, 'time [s]'); ylabel(axp, 'position [m]');
     ph = P.mission.phases;
     for k = 1:size(ph, 1)
         switch ph{k,4}
-            case 'vert', bc = c.bandVert; tc = c.vertical;
-            case 'lat',  bc = c.bandLat;  tc = c.lateral;
-            otherwise,   continue
+            case 'vert',   bc = c.bandVert; tc = c.vertical;
+            case 'lat',    bc = c.bandLat;  tc = c.lateral;
+            case 'long',   bc = c.bandLong; tc = c.longitudinal;
+            case 'yaw',    bc = c.bandYaw;  tc = c.yaw;
+            case 'return', bc = c.bandRet;  tc = c.subtle;
+            otherwise,     continue
         end
         patch(axp, [ph{k,2} ph{k,3} ph{k,3} ph{k,2}], [-1.3 -1.3 1.35 1.35], bc, 'EdgeColor', 'none');
         text(axp, (ph{k,2}+ph{k,3})/2, 1.52, ph{k,1}, 'Color', tc, 'FontName', 'Arial', ...
-            'FontWeight', 'bold', 'FontSize', 9, 'HorizontalAlignment', 'center');
+            'FontWeight', 'bold', 'FontSize', 8, 'HorizontalAlignment', 'center');
     end
     xline(axp, P.mission.tCut, ':', 'Color', [0.4 0.4 0.4]);
     plot(axp, out.t, out.pRef(:,3), '--', 'Color', 0.55*c.zLine, 'LineWidth', 0.9);
     plot(axp, out.t, out.pRef(:,1), '--', 'Color', 0.55*c.xLine, 'LineWidth', 0.9);
+    plot(axp, out.t, out.pRef(:,2), '--', 'Color', 0.55*c.yLine, 'LineWidth', 0.9);
     hZl = plot(axp, nan, nan, '-', 'Color', c.zLine, 'LineWidth', 2);
     hXl = plot(axp, nan, nan, '-', 'Color', c.xLine, 'LineWidth', 2);
+    hYl = plot(axp, nan, nan, '-', 'Color', c.yLine, 'LineWidth', 2);
     hRef = plot(axp, nan, nan, '--', 'Color', c.refLine, 'LineWidth', 0.9);
     hCur = xline(axp, 0, '-', 'Color', [0.35 0.35 0.35], 'LineWidth', 1);
     hZd = plot(axp, 0, 0, 'o', 'MarkerFaceColor', c.zLine, 'MarkerEdgeColor', 'w', 'MarkerSize', 6);
     hXd = plot(axp, 0, 0, 'o', 'MarkerFaceColor', c.xLine, 'MarkerEdgeColor', 'w', 'MarkerSize', 6);
-    legend(axp, [hZl hXl hRef], {'z  altitude', 'x  lateral', 'reference'}, 'Location', 'southwest', ...
-        'Box', 'off', 'FontSize', 8.5, 'Color', 'none', 'TextColor', c.text);
+    hYd = plot(axp, 0, 0, 'o', 'MarkerFaceColor', c.yLine, 'MarkerEdgeColor', 'w', 'MarkerSize', 6);
+    legend(axp, [hZl hXl hYl hRef], {'z  altitude', 'x  lateral', 'y  forward', 'reference'}, ...
+        'Location', 'southwest', 'Box', 'off', 'FontSize', 8, 'Color', 'none', 'TextColor', c.text);
 end
 
 %% ---- per-frame update --------------------------------------------------------
@@ -281,7 +288,9 @@ D.update = @update;
         if tele
             set(hT, 'String', sprintf('%.2f s', t));
             set(hX, 'String', sprintf('%+.2f m', round(p(1), 2) + 0));
+            set(hY, 'String', sprintf('%+.2f m', round(p(2), 2) + 0));
             set(hZ, 'String', sprintf('%+.2f m', round(p(3), 2) + 0));
+            set(hYaw, 'String', sprintf('%.1f°', rad2deg(e(3))));
             set(hTilt, 'String', sprintf('%.1f°', tilt(ik)));
             set(hOm, 'String', sprintf('%.0f', mean(abs(out.Omega(ik, :)))));
             [name, col] = phaseAt(P, t, c);
@@ -291,7 +300,10 @@ D.update = @update;
             idx = 1:ik;
             set(hZl, 'XData', out.t(idx), 'YData', out.p(idx, 3));
             set(hXl, 'XData', out.t(idx), 'YData', out.p(idx, 1));
-            set(hZd, 'XData', t, 'YData', p(3)); set(hXd, 'XData', t, 'YData', p(1));
+            set(hYl, 'XData', out.t(idx), 'YData', out.p(idx, 2));
+            set(hZd, 'XData', t, 'YData', p(3)); 
+            set(hXd, 'XData', t, 'YData', p(1));
+            set(hYd, 'XData', t, 'YData', p(2));
             hCur.Value = t;
         end
     end
@@ -327,14 +339,13 @@ function [name, col] = phaseAt(P, t, c)
 ph = P.mission.phases;
 k = find(t >= [ph{:,2}] - 1e-9, 1, 'last');
 name = ph{k,1};
-switch name
-    case 'RIGHT', name = 'RIGHT →';
-    case 'LEFT',  name = '← LEFT';
-end
 switch ph{k,4}
-    case 'vert', col = c.vertical;
-    case 'lat',  col = c.lateral;
-    otherwise,   col = c.subtle;
+    case 'vert',   col = c.vertical;
+    case 'lat',    col = c.lateral;
+    case 'long',   col = c.longitudinal;
+    case 'yaw',    col = c.yaw;
+    case 'return', col = c.subtle;
+    otherwise,     col = c.subtle;
 end
 if strcmp(ph{k,1}, 'HOVER'), col = c.hover; end
 end

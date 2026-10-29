@@ -4,8 +4,8 @@ function m = x525Metrics(out, P)
 if nargin < 2, P = x525Params(); end
 t = out.t;
 fly = t >= P.mission.wp(2,1) & t <= P.mission.wp(end-1,1);      % takeoff .. touchdown
-air = t >= 2.5 & t <= 11.5;                                      % at altitude
-lat = t >= 3.0 & t <= 11.0;                                      % lateral maneuvers
+air = t >= P.mission.wp(3,1) & t <= P.mission.wp(end-2,1);      % at altitude
+lat = t >= P.mission.wp(4,1) & t <= P.mission.wp(end-3,1);      % in-flight maneuvers
 e = out.p - out.pRef;
 m.rmsPos      = sqrt(mean(sum(e(fly,:).^2, 2)));
 m.maxAltErr   = max(abs(e(air,3)));

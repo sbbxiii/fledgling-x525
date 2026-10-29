@@ -19,5 +19,14 @@ if ~isfield(out, 'theta')
     % rotor angles for the animation: integrate the logged speeds
     out.theta = cumtrapz(out.t, out.Omega);
 end
+if ~isfield(out, 'yawRef')
+    P = x525Params();
+    Pc = x525NumericParams(P);
+    out.yawRef = zeros(numel(out.t), 1);
+    for k = 1:numel(out.t)
+        [~, ~, ~, yRef] = missionReference(out.t(k), Pc);
+        out.yawRef(k) = yRef;
+    end
+end
 out.source = source;
 end

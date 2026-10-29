@@ -12,11 +12,14 @@ function makeX525CinematicVideo(out, P, file, S)
 %     - Deep earthy green ground plane
 %     - Live console progress tracking (frames, real-time FPS, ETA)
 
-if nargin < 4, S = struct(); end
-if ~isfield(S, 'title'),    S.title    = 'Quadcopter Takeoff, Maneuver & Landing Control'; end
-if ~isfield(S, 'subtitle'), S.subtitle = 'MATLAB Simscape Multibody 3D Twin  ·  Newton–Euler Dynamics  ·  SO(3) Attitude Control'; end
-if ~isfield(S, 'fps'),      S.fps      = 30; end
-if ~isfield(S, 'groundSize'), S.groundSize = 4.8; end
+if nargin < 4 || isempty(S), S = x525VideoStyle(); end
+if ~isfield(S, 'title'),      S.title    = 'Quadcopter Takeoff, Maneuver & Landing Control'; end
+if ~isfield(S, 'subtitle'),   S.subtitle = 'MATLAB Simscape Multibody 3D Twin  ·  Newton–Euler Dynamics  ·  SO(3) Attitude Control'; end
+if ~isfield(S, 'fps'),        S.fps      = 30; end
+if ~isfield(S, 'groundSize'), S.groundSize = 5.6; end
+if ~isfield(S, 'camera') || ~isfield(S.camera, 'follow')
+    S.camera.follow = true;
+end
 
 W = 1920; H = 1080;
 G = x525LoadMeshes(P, 8000);
@@ -105,6 +108,10 @@ fprintf('Cinematic video written to %s (completed in %.1f s)\n', file, toc(t0));
         e  = out.eul(ik, :);
         pw = p + [0 0 P.h0];
         setDrone(hD, [eulToRotm(e), pw.'; 0 0 0 1], out.theta(ik, :), P);
+        if isfield(S, 'camera') && isfield(S.camera, 'follow') && S.camera.follow
+            camtarget(ax3, pw);
+            campos(ax3, [0.15 -4.2 2.1] + pw - [0 0 0.85]);
+        end
     end
 end
 

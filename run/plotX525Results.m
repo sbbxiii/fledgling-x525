@@ -38,7 +38,13 @@ title(ax, 'Position tracking'); grid(ax, 'on');
 
 ax = nexttile(tl); hold(ax, 'on'); shadePhases(ax, P);
 plot(ax, out.t, rad2deg(out.eul), 'LineWidth', 1.4);
-ylabel(ax, 'angle [deg]'); legend(ax, {'roll \phi', 'pitch \theta', 'yaw \psi'}, 'Location', 'southwest');
+if isfield(out, 'yawRef')
+    plot(ax, out.t, rad2deg(out.yawRef), 'k--', 'LineWidth', 0.8);
+    legend(ax, {'roll \phi', 'pitch \theta', 'yaw \psi', 'reference'}, 'Location', 'southwest');
+else
+    legend(ax, {'roll \phi', 'pitch \theta', 'yaw \psi'}, 'Location', 'southwest');
+end
+ylabel(ax, 'angle [deg]');
 title(ax, 'Attitude'); grid(ax, 'on');
 
 ax = nexttile(tl); hold(ax, 'on'); shadePhases(ax, P);
@@ -65,9 +71,12 @@ function shadePhases(ax, P)
 ph = P.mission.phases;
 for k = 1:size(ph, 1)
     switch ph{k,4}
-        case 'vert', c = [0.99 0.94 0.87];
-        case 'lat',  c = [0.90 0.93 0.98];
-        otherwise,   continue
+        case 'vert',   c = [0.99 0.94 0.87];  % light amber
+        case 'lat',    c = [0.90 0.93 0.98];  % light blue
+        case 'long',   c = [0.90 0.98 0.92];  % light green
+        case 'yaw',    c = [0.96 0.92 0.98];  % light purple
+        case 'return', c = [0.93 0.93 0.95];  % light grey
+        otherwise,     continue
     end
     xregion(ax, ph{k,2}, ph{k,3}, 'FaceColor', c, 'FaceAlpha', 1, 'HandleVisibility', 'off');
 end

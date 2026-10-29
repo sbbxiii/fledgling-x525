@@ -163,9 +163,10 @@ R.image(0.06, 0.40, 0.88, 0.50, @(ax) resultsPlot(ax, main, P));
 rows = {'RMS position error (takeoff to touchdown)', sprintf('%.1f cm', 100*m.rmsPos), '6.3 cm';
         'Max altitude error at 1 m', sprintf('%.1f cm', 100*m.maxAltErr), '< 6 cm';
         'Landing offset from start point', sprintf('%.1f cm', 100*m.landOffset), '< 3.5 cm';
-        'Max roll during lateral maneuvers', sprintf('%.3f deg', m.maxRollLat), '< 0.1 deg';
-        'Max |yaw|', sprintf('%.3f deg', m.maxYaw), '< 0.1 deg';
-        'Max tilt', sprintf('%.1f deg', m.maxTilt), '~8 deg';
+        'Max roll during lateral maneuvers', sprintf('%.2f deg', m.maxRollLat), '< 12 deg';
+        'Max pitch during forward maneuver', sprintf('%.2f deg', m.maxPitch), '< 12 deg';
+        'Max yaw achieved', sprintf('%.1f deg', m.maxYaw), '45.0 deg';
+        'Max tilt', sprintf('%.1f deg', m.maxTilt), '~12 deg';
         'Hover rotor speed', sprintf('%.0f rad/s', m.OmegaHover), 'airframe dependent'};
 R.table(0.10, rows, {'Metric', 'This model', 'Reference demo'});
 

@@ -93,36 +93,40 @@ P.alloc.fMin = P.aero.kF*60^2;                   % idle thrust while armed
 % Between consecutive rows the reference follows a rest-to-rest quintic
 % (minimum-jerk) profile; identical rows give a hover.
 P.mission.wp = [ ...
-     0.0   0  0  0   0      % on the ground
-     0.5   0  0  0   0      % spin-up complete
-     2.5   0  0  1   0      % TAKEOFF   to 1 m
-     3.0   0  0  1   0      % hover
-     5.0   1  0  1   0      % RIGHT     +1 m
-     5.5   1  0  1   0      % hover
-     8.5  -1  0  1   0      % LEFT      -2 m (to x = -1)
-     9.0  -1  0  1   0      % hover
-    11.0   0  0  1   0      % CENTER    back to x = 0
-    11.5   0  0  1   0      % hover
-    13.5   0  0  0   0      % LANDING
-    15.0   0  0  0   0 ];   % on the ground
-P.mission.tEnd     = 15.0;
+     0.0   0   0  0    0      % on the ground
+     0.5   0   0  0    0      % spin-up complete
+     2.5   0   0  1    0      % TAKEOFF to 1 m
+     3.0   0   0  1    0      % hover
+     5.0   1   0  1    0      % RIGHT (+1 m on x)
+     5.5   1   0  1    0      % hover
+     7.5   1   1  1    0      % FORWARD (+1 m on y)
+     8.0   1   1  1    0      % hover
+    10.0   1   1  1   45      % YAW TURN (+45 deg heading)
+    10.5   1   1  1   45      % hover
+    13.0   0   0  1    0      % RETURN to origin (x=0, y=0, yaw=0)
+    13.5   0   0  1    0      % hover
+    15.5   0   0  0    0      % LANDING
+    17.0   0   0  0    0 ];   % on the ground
+P.mission.tEnd     = 17.0;
 P.mission.tSpinUp  = 0.5;                        % motors ramp 0 -> armed over [0, tSpinUp]
-P.mission.tLanded  = 13.6;                       % thrust ramps down from here ...
-P.mission.tCut     = 14.2;                       % ... to zero (motors off) here
+P.mission.tLanded  = 15.6;                       % thrust ramps down from here ...
+P.mission.tCut     = 16.2;                       % ... to zero (motors off) here
 % Phase labels for the dashboard: {name, t0, t1, style}
 P.mission.phases = { ...
-    'SPIN-UP',  0.0,  0.5, 'idle'
-    'TAKEOFF',  0.5,  2.5, 'vert'
-    'HOVER',    2.5,  3.0, 'idle'
-    'RIGHT',    3.0,  5.0, 'lat'
-    'HOVER',    5.0,  5.5, 'idle'
-    'LEFT',     5.5,  8.5, 'lat'
-    'HOVER',    8.5,  9.0, 'idle'
-    'CENTER',   9.0, 11.0, 'lat'
-    'HOVER',   11.0, 11.5, 'idle'
-    'LANDING', 11.5, 13.5, 'vert'
-    'LANDED',  13.5, 14.2, 'idle'
-    'MOTORS OFF', 14.2, 15.0, 'idle' };
+    'SPIN-UP',     0.0,  0.5, 'idle'
+    'TAKEOFF',     0.5,  2.5, 'vert'
+    'HOVER',       2.5,  3.0, 'idle'
+    'RIGHT',       3.0,  5.0, 'lat'
+    'HOVER',       5.0,  5.5, 'idle'
+    'FORWARD',     5.5,  7.5, 'long'
+    'HOVER',       7.5,  8.0, 'idle'
+    'YAW 45°',     8.0, 10.0, 'yaw'
+    'HOVER',      10.0, 10.5, 'idle'
+    'RETURN',     10.5, 13.0, 'return'
+    'HOVER',      13.0, 13.5, 'idle'
+    'LANDING',    13.5, 15.5, 'vert'
+    'LANDED',     15.5, 16.2, 'idle'
+    'MOTORS OFF', 16.2, 17.0, 'idle' };
 
 %% ------------------------------------------------------------ geometry
 here = fileparts(mfilename('fullpath'));
