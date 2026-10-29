@@ -292,3 +292,17 @@ generateX525Report;
   * **Dynamic Camera**: Enabled smooth 3D camera tracking (`S.camera.follow = true`) across both dashboard and 16:9 cinematic videos.
   * **Plotting & Analytics**: Attitude graph now includes dashed reference tracking for yaw angle; phase shading colorizes forward and yaw stages.
 
+### Milestone: High-Resolution Thesis CAD Figures & Unified Render Pipeline (2026-10-29)
+* **Status**: Implemented, verified & benchmarked.
+* **New Tool**: [`tools/renderX525ThesisFigures.m`](file:///Users/osakwe/Documents/GeminiCLI/X525_Quadcopter_Simscape/tools/renderX525ThesisFigures.m)
+* **Generated Renders (300 DPI in `results/thesis_figures/`)**:
+  1. `01_hero_isometric_300dpi.png`: 3/4 perspective with 4-point studio lighting.
+  2. `02_top_down_plan_view.png`: Orthographic top-down symmetry view.
+  3. `03_propulsion_rotor_macro.png`: Zoomed macro close-up on Rotor 1 motor mount and hub.
+  4. `04_avionics_hub_macro.png`: Macro close-up on center sandwich plates and standoffs.
+  5. `05_side_elevation_landing.png`: Side elevation profile showing landing gear ground clearance.
+  6. `06_inflight_banking_maneuver.png`: Perspective shot of the drone actively banked in flight.
+* **Pipeline Execution Order**: `runX525Mission` now executes strictly:
+  $$\text{1. Pics (Thesis Figures)} \longrightarrow \text{2. Video (Dashboard MP4)} \longrightarrow \text{3. Cinematic Video (16:9 MP4)}$$
+
+
