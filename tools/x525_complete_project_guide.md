@@ -305,4 +305,16 @@ generateX525Report;
 * **Pipeline Execution Order**: `runX525Mission` now executes strictly:
   $$\text{1. Pics (Thesis Figures)} \longrightarrow \text{2. Video (Dashboard MP4)} \longrightarrow \text{3. Cinematic Video (16:9 MP4)}$$
 
+### Milestone: Publication-Ready Quadrant Plot Optimization & Legend Overhaul (2026-10-30)
+* **Status**: Complete, validated, and locked in.
+* **Component**: [`run/plotX525Results.m`](file:///Users/osakwe/Documents/GeminiCLI/X525_Quadcopter_Simscape/run/plotX525Results.m)
+* **Visual Optimizations**:
+  * **Zero Curve Occlusion**: Relocated all four quadrant legends from interior plot boxes (`southwest`/`south`) to exterior top positions using `'Location', 'northoutside', 'Orientation', 'horizontal', 'Box', 'off'`.
+  * **Dynamic Headroom & Symmetrical Scaling**: Expanded and centered the positive and negative axis limits across all four quadrants so that peaks never clip or crowd the plot borders:
+    * **Position Tracking**: Scaled to $[-0.25,\, 1.45]\text{ m}$ (comfortably accommodates $z=1.0\text{ m}$, $x,y=1.0\text{ m}$, and negative overshoot margins).
+    * **Attitude**: Scaled to $[-25^\circ,\, 65^\circ]$ (clean headroom for $\psi=45^\circ$ yaw and $\pm 12^\circ$ pitch/roll banks).
+    * **Rotor Speeds**: Symmetrically scaled to $[-650,\, 650]\text{ rad/s}$ with $\pm\text{hover}$ and zero baselines clearly demarcated.
+    * **Motor Torques**: Symmetrically scaled to $[-240,\, 240]\text{ mN}\cdot\text{m}$.
+  * **Enhanced Presentation Canvas**: Scaled canvas to $1180 \times 880$ px with bold typography and clean phase background shading.
+
 
