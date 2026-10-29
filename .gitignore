@@ -4,7 +4,8 @@
 slprj/
 *.autosave
 
-# macOS system files
+# Generated video outputs
+results/*.mp4
 .DS_Store
 .DS_Store?
 ._*

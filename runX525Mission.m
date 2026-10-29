@@ -5,14 +5,15 @@ function [out, m] = runX525Mission(varargin)
 %   runX525Mission('engine', 'simscape')  % Simscape Multibody model
 %   runX525Mission('engine', 'simulink')  % Simulink model (no Simscape needed)
 %   runX525Mission('engine', 'matlab')    % plain MATLAB (no Simulink needed)
+%   runX525Mission('pics', false)         % skip the high-res thesis figures
 %   runX525Mission('video', false)        % skip the 9:16 dashboard MP4
 %   runX525Mission('cinematic', false)    % skip the 16:9 cinematic MP4
 %   runX525Mission('rebuild', true)       % regenerate the .slx from scratch
 %   runX525Mission('style', S)            % custom video look, S = x525VideoStyle()
 %
-%   Outputs go to results/: metrics, results plot, dashboard & cinematic videos.
+%   Outputs go to results/: metrics, results plot, thesis figures, dashboard & cinematic videos.
 %   Edit params/x525Params.m to change the frame, gains or the waypoints.
-opt = struct('engine', 'auto', 'video', true, 'cinematic', true, 'rebuild', false, 'style', []);
+opt = struct('engine', 'auto', 'pics', true, 'video', true, 'cinematic', true, 'rebuild', false, 'style', []);
 for k = 1:2:numel(varargin), opt.(varargin{k}) = varargin{k+1}; end
 
 root = fileparts(mfilename('fullpath'));
@@ -57,14 +58,21 @@ fprintf(['  RMS position error (flight)   %6.1f cm\n' ...
 save(fullfile(resDir, ['mission_' opt.engine '.mat']), 'out', 'm');
 plotX525Results(out, P, fullfile(resDir, ['results_' opt.engine '.png']));
 
+% 1. High-resolution thesis CAD pictures (300 DPI)
+if opt.pics
+    renderX525ThesisFigures(P, out, fullfile(resDir, 'thesis_figures'));
+end
+
+% 2. 9:16 Vertical Dashboard Video
 nFrames = numel(0:1/30:out.t(end));
 if opt.video
-    fprintf('Rendering dashboard video (%d frames)...\n', nFrames);
+    fprintf('\nRendering dashboard video (%d frames)...\n', nFrames);
     makeX525Video(out, P, fullfile(resDir, ['X525_mission_' opt.engine '.mp4']), opt.style);
 end
 
+% 3. 16:9 Full HD Cinematic Video
 if opt.cinematic
-    fprintf('Rendering 16:9 cinematic video (%d frames)...\n', nFrames);
+    fprintf('\nRendering 16:9 cinematic video (%d frames)...\n', nFrames);
     makeX525CinematicVideo(out, P, fullfile(resDir, ['X525_cinematic_' opt.engine '.mp4']), opt.style);
 end
 end
