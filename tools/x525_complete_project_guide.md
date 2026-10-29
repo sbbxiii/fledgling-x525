@@ -258,3 +258,22 @@ plotX525Results(out);
 % 5. Generate engineering analysis PDF report:
 generateX525Report;
 ```
+
+---
+
+## 7. Project History & Milestones Log
+
+### Milestone: Baseline Stable Flight & Dual Video Architecture (2026-10-29)
+* **Status**: Fully verified, benchmarked, and stable.
+* **Flight Performance Metrics**:
+  * RMS position tracking error: **3.8 cm**
+  * Max altitude error (hover): **0.4 cm**
+  * Landing offset from start: **0.1 cm**
+  * Lateral roll: **0.00°** | Max tilt: **11.8°** | Max yaw deviation: **0.00°**
+  * Hover rotor speed: **466 rad/s (4,446 RPM)**
+* **Key Features & Architecture State**:
+  * **Dual Video Pipeline**: Master runner `runX525Mission.m` orchestrates both the vertical 9:16 dashboard (`makeX525Video.m`) and 16:9 cinematic video (`makeX525CinematicVideo.m`).
+  * **Clean Dashboard Style**: Equations panel toggled OFF by default (`S.panels.equations = false`) in `x525VideoStyle.m`.
+  * **Resource Safety & Crash Prevention**: Robust `onCleanup` figure garbage collection and video overwriting protections installed across video generators to prevent memory pressure.
+  * **Local Snapshot**: Archived in local version control as base commit `3927a90` (`master`).
+
