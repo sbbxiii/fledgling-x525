@@ -78,7 +78,7 @@ vw = VideoWriter(file, 'MPEG-4');
 vw.FrameRate = S.fps;
 vw.Quality   = 95;
 open(vw);
-c = onCleanup(@() close(vw));
+c = onCleanup(@() cleanupCinematic(vw, fig));
 
 tFrames = 0:1/S.fps:out.t(end);
 nFrames = numel(tFrames);
@@ -97,7 +97,6 @@ for k = 1:nFrames
             k, nFrames, fpsReal, eta);
     end
 end
-close(fig);
 fprintf('Cinematic video written to %s (completed in %.1f s)\n', file, toc(t0));
 
     function updateFrame(t)
@@ -107,6 +106,11 @@ fprintf('Cinematic video written to %s (completed in %.1f s)\n', file, toc(t0));
         pw = p + [0 0 P.h0];
         setDrone(hD, [eulToRotm(e), pw.'; 0 0 0 1], out.theta(ik, :), P);
     end
+end
+
+function cleanupCinematic(vw, fig)
+try, if ~isempty(vw) && isvalid(vw), close(vw); end, catch, end
+try, if ishandle(fig), close(fig); end, catch, end
 end
 
 function img = grab(fig, W, H)

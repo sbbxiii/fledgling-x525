@@ -31,15 +31,21 @@ if isfile(file), delete(file); end
 vw = VideoWriter(file, 'MPEG-4');
 vw.FrameRate = S.fps; vw.Quality = 95;
 open(vw);
-c = onCleanup(@() close(vw));
+c = onCleanup(@() cleanupVideo(vw, D.fig, D.fig3));
 tFrames = 0:1/S.fps:out.t(end);
 for k = 1:numel(tFrames)
     D.update(tFrames(k));
     writeVideo(vw, grab());
     if mod(k, 90) == 0, fprintf('  frame %d/%d\n', k, numel(tFrames)); end
 end
-close([D.fig D.fig3]);
 fprintf('Video written to %s\n', file);
+end
+
+function cleanupVideo(vw, varargin)
+try, if ~isempty(vw) && isvalid(vw), close(vw); end, catch, end
+for k = 1:numel(varargin)
+    try, if ishandle(varargin{k}), close(varargin{k}); end, catch, end
+end
 end
 
 function img = frame720(fig)
