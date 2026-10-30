@@ -1,5 +1,5 @@
 function makeX525Video(out, P, file, S)
-%MAKEX525VIDEO  Render the 9:16 mission dashboard (720x1280) to an MP4.
+%MAKEX525VIDEO  Render the 9:16 mission dashboard (1080x1920 Full HD) to an MP4.
 %
 %   makeX525Video(out, P, 'X525_mission.mp4')          % default look
 %   makeX525Video(out, P, 'my.mp4', S)                 % S from x525VideoStyle()
@@ -13,9 +13,10 @@ function makeX525Video(out, P, file, S)
 %   and the frame is captured off-screen and appended with VideoWriter.
 %   Look and layout: run/x525VideoStyle.m. Drone colours: P.colors.
 if nargin < 4 || isempty(S), S = x525VideoStyle(); end
+W = 1080; H = 1920;
 G = x525LoadMeshes(P, 12000);
-D = buildFigure(P, G, out, S);
-grab = @() frame720(D.fig);
+D = buildFigure(P, G, out, S, W, H);
+grab = @() frame1080(D.fig, W, H);
 
 if isfield(S, 'snapshots')
     [fdir, fname] = fileparts(file);
@@ -48,28 +49,33 @@ for k = 1:numel(varargin)
 end
 end
 
-function img = frame720(fig)
-% Capture exactly 720x1280 regardless of the Windows display scaling.
+function img = frame1080(fig, W, H)
+% Capture exactly WxH (1080x1920) regardless of the Windows/Mac display scaling.
 img = print(fig, '-RGBImage', '-r0');        % off-screen, any figure size
 sz = size(img);
-if sz(1) ~= 1280 || sz(2) ~= 720
-    [Xq, Yq] = meshgrid(linspace(1, sz(2), 720), linspace(1, sz(1), 1280));
-    src = double(img);
-    if sz(2) > 720                                  % light blur against aliasing
-        k = [1 2 1]/4;
-        src = convn(convn(src, k, 'same'), k.', 'same');
+if sz(1) ~= H || sz(2) ~= W
+    if exist('imresize', 'file')
+        img = imresize(img, [H W], 'bilinear');
+    else
+        [Xq, Yq] = meshgrid(linspace(1, sz(2), W), linspace(1, sz(1), H));
+        src = double(img);
+        if sz(2) > W                                  % light blur against aliasing
+            k = [1 2 1]/4;
+            src = convn(convn(src, k, 'same'), k.', 'same');
+        end
+        out = zeros(H, W, 3, 'uint8');
+        for ch = 1:3
+            out(:,:,ch) = uint8(interp2(src(:,:,ch), Xq, Yq, 'linear'));
+        end
+        img = out;
     end
-    out = zeros(1280, 720, 3);
-    for ch = 1:3
-        out(:,:,ch) = interp2(src(:,:,ch), Xq, Yq, 'linear');
-    end
-    img = uint8(out);
 end
 end
 
 %% =====================================================================
-function D = buildFigure(P, G, out, S)
-W = 720; H = 1280;
+function D = buildFigure(P, G, out, S, W, H)
+if nargin < 5, W = 1080; H = 1920; end
+s = W / 720;
 c = S.colors;
 
 % ---- stack the panels; the 3-D view takes whatever height is left
@@ -83,27 +89,27 @@ y = 0; top = struct();
 for k = 1:numel(order)
     n = order{k};
     if strcmp(n, 'VIEW')
-        top.view = y; y = y + (H - fixed);
+        top.view = y; y = y + (1280 - fixed);
     elseif S.panels.(n)
         top.(n) = y; y = y + heights.(n);
     end
 end
-H3 = H - fixed;
+H3_base = 1280 - fixed;
+H3 = round(H3_base * s);
 
 fig = figure('Visible', 'off', 'Color', c.background, 'Units', 'pixels', 'Position', [0 0 W H]);
 lightTheme(fig);
-% px(x, y, w, h): figure pixels (top-left origin) -> normalized position
-px = @(x, yy, w, hh) [x/W, 1 - (yy + hh)/H, w/W, hh/H];
-tb = @(pos, s, varargin) annotation(fig, 'textbox', pos, 'String', s, ...
-    'EdgeColor', 'none', 'Color', c.text, 'Margin', 0, varargin{:});
-sep = @(yy, col) annotation(fig, 'line', [0 1], 1 - [yy yy]/H, 'Color', col, 'LineWidth', 1);
+% px(x, y, w, h): base 720x1280 pixels (top-left origin) -> normalized position
+px = @(x, yy, w, hh) [x/720, 1 - (yy + hh)/1280, w/720, hh/1280];
+tb = @(pos, str, varargin) createTextbox(fig, pos, str, c.text, s, varargin{:});
+sep = @(yy, col) annotation(fig, 'line', [0 1], 1 - [yy yy]/1280, 'Color', col, 'LineWidth', max(1, round(1*s)));
 
 %% ---- 3-D view: rendered in its own figure, pasted in as an image ---------
 fig3 = figure('Visible', 'off', 'Color', c.sky, 'Units', 'pixels', 'Position', [0 0 W H3]);
 lightTheme(fig3);
 ax3 = axes(fig3, 'Units', 'normalized', 'Position', [0 0 1 1], 'Visible', 'off');
 try, ax3.Toolbar.Visible = 'off'; catch, end
-axImg = axes(fig, 'Units', 'normalized', 'Position', px(0, top.view, W, H3), 'Visible', 'off');
+axImg = axes(fig, 'Units', 'normalized', 'Position', px(0, top.view, 720, H3_base), 'Visible', 'off');
 hImg = image(axImg, 'CData', 255*ones(H3, W, 3, 'uint8'), 'XData', [1 W], 'YData', [1 H3]);
 set(axImg, 'XLim', [0.5 W+0.5], 'YLim', [0.5 H3+0.5], 'YDir', 'reverse', 'Visible', 'off');
 hold(ax3, 'on');
@@ -116,7 +122,7 @@ set(ax3, 'XLim', [-gs gs], 'YLim', [-gs gs], 'ZLim', [-0.2 2.2]);
 camproj(ax3, 'perspective');
 campos(ax3, S.camera.position); camtarget(ax3, S.camera.target); camup(ax3, [0 0 1]);
 % keep the horizontal framing when the view is taller than the default 366 px
-camva(ax3, 2*atand(tand(S.camera.viewAngle/2)*max(H3/366, 1)));
+camva(ax3, 2*atand(tand(S.camera.viewAngle/2)*max(H3_base/366, 1)));
 lighting(ax3, 'gouraud');
 light(ax3, 'Position', [1 -2 3], 'Style', 'infinite');
 light(ax3, 'Position', [-2 1 2], 'Style', 'infinite', 'Color', [0.5 0.5 0.5]);
@@ -134,22 +140,22 @@ if S.panels.systemModel
     r = P.rotor.pos;
     for i = 1:4
         q = r(:, i).';
-        quiver3(ax1, q(1), q(2), q(3)+0.03, 0, 0, 0.13, 0, 'Color', c.heading, 'LineWidth', 1.8, 'MaxHeadSize', 1.2);
+        quiver3(ax1, q(1), q(2), q(3)+0.03, 0, 0, 0.13, 0, 'Color', c.heading, 'LineWidth', 1.8*s, 'MaxHeadSize', 1.2);
         text(ax1, q(1)+0.03, q(2), q(3)+0.17, sprintf('$f_%d$', i), 'Interpreter', 'latex', ...
-            'FontSize', 15, 'Color', c.heading);
+            'FontSize', 15*s, 'Color', c.heading);
         th = linspace(0.2, 1.7*pi, 40) + (P.rotor.dir(i) < 0)*pi;
         plot3(ax1, q(1) + 0.07*cos(th), q(2) + 0.07*sin(th), q(3)+0.035 + 0*th, ...
-            'Color', c.xLine, 'LineWidth', 1.3);
+            'Color', c.xLine, 'LineWidth', 1.3*s);
         text(ax1, q(1)*1.42, q(2)*1.42, q(3), sprintf('$\\Omega_%d$', i), ...
-            'Interpreter', 'latex', 'FontSize', 14, 'Color', c.xLine, 'HorizontalAlignment', 'center');
+            'Interpreter', 'latex', 'FontSize', 14*s, 'Color', c.xLine, 'HorizontalAlignment', 'center');
     end
-    quiver3(ax1, 0, 0, 0.06, 0, 0, 0.2, 0, 'Color', c.text, 'LineWidth', 1.8, 'MaxHeadSize', 0.8);
-    text(ax1, 0.025, 0, 0.27, '$\mathbf{z}_B$', 'Interpreter', 'latex', 'FontSize', 15, 'Color', c.text);
-    plot3(ax1, [0 r(1,2)], [0 r(2,2)], [0.035 0.035], 'Color', [0.2 0.55 0.2], 'LineWidth', 1.3);
-    text(ax1, r(1,2)/2, r(2,2)/2+0.03, 0.07, '$L$', 'Interpreter', 'latex', 'FontSize', 14, ...
+    quiver3(ax1, 0, 0, 0.06, 0, 0, 0.2, 0, 'Color', c.text, 'LineWidth', 1.8*s, 'MaxHeadSize', 0.8);
+    text(ax1, 0.025, 0, 0.27, '$\mathbf{z}_B$', 'Interpreter', 'latex', 'FontSize', 15*s, 'Color', c.text);
+    plot3(ax1, [0 r(1,2)], [0 r(2,2)], [0.035 0.035], 'Color', [0.2 0.55 0.2], 'LineWidth', 1.3*s);
+    text(ax1, r(1,2)/2, r(2,2)/2+0.03, 0.07, '$L$', 'Interpreter', 'latex', 'FontSize', 14*s, ...
         'Color', [0.2 0.55 0.2]);
-    quiver3(ax1, -0.40, -0.05, 0.15, 0, 0, -0.17, 0, 'Color', c.text, 'LineWidth', 1.4, 'MaxHeadSize', 0.8);
-    text(ax1, -0.43, -0.05, 0.10, '$g$', 'Interpreter', 'latex', 'FontSize', 15, 'Color', c.text);
+    quiver3(ax1, -0.40, -0.05, 0.15, 0, 0, -0.17, 0, 'Color', c.text, 'LineWidth', 1.4*s, 'MaxHeadSize', 0.8);
+    text(ax1, -0.43, -0.05, 0.10, '$g$', 'Interpreter', 'latex', 'FontSize', 15*s, 'Color', c.text);
     view(ax1, -20, 38); camproj(ax1, 'orthographic');
     axis(ax1, [-0.42 0.42 -0.42 0.42 -0.2 0.3]);
     lighting(ax1, 'gouraud'); light(ax1, 'Position', [0.5 -1 2]); light(ax1, 'Position', [-1 1 1], 'Color', [0.4 0.4 0.4]);
@@ -173,7 +179,7 @@ end
 %% ---- panel: equations --------------------------------------------------
 if S.panels.equations
     y0 = top.equations;
-    small = @(x, yy, s, fs) tb(px(x, y0+yy, 350, 26), s, 'Interpreter', 'latex', 'FontSize', fs);
+    small = @(x, yy, s_txt, fs) tb(px(x, y0+yy, 350, 26), s_txt, 'Interpreter', 'latex', 'FontSize', fs);
     tb(px(8, y0+4, 400, 30), 'Newton--Euler Equations of Motion', 'Interpreter', 'latex', ...
         'FontSize', 15, 'Color', c.heading);
     small(8, 28, 'Rotor model', 10);        small(372, 28, 'Kinematics', 10);
@@ -187,7 +193,7 @@ if S.panels.equations
         'Interpreter', 'latex', 'FontSize', 9.5);
     small(372, 92, '$a = L/\sqrt{2}, \qquad \kappa = k_M/k_T$', 12);
     small(372, 120, '$M_z = -\kappa \sum_i s_i\, f_i$', 12);
-    annotation(fig, 'rectangle', px(8, y0+170, 704, 62), 'Color', c.heading, 'LineWidth', 1.2);
+    annotation(fig, 'rectangle', px(8, y0+170, 704, 62), 'Color', c.heading, 'LineWidth', 1.2*s);
     small(14, 170, 'Equations of motion', 10);
     tb(px(8, y0+178, 704, 54), {'$m\,\dot{\mathbf{v}} = R\,\mathbf{e}_3\,F - m\,g\,\mathbf{e}_3$', ...
         '$J\,\dot{\omega} + \omega\times J\omega = \mathbf{M}$'}, 'Interpreter', 'latex', ...
@@ -233,9 +239,9 @@ plt = S.panels.plot;
 if plt
     y0 = top.plot;
     axp = axes(fig, 'Units', 'normalized', 'Position', px(62, y0+32, 640, 150), ...
-        'FontName', 'Arial', 'FontSize', 9, 'Color', c.background, 'Box', 'off', 'XGrid', 'on', 'YGrid', 'on', ...
+        'FontName', 'Arial', 'FontSize', 9*s, 'Color', c.background, 'Box', 'off', 'XGrid', 'on', 'YGrid', 'on', ...
         'GridColor', [0.85 0.85 0.85], 'GridAlpha', 1, 'TickDir', 'out', 'Layer', 'top', ...
-        'XColor', [0.25 0.25 0.28], 'YColor', [0.25 0.25 0.28]);
+        'XColor', [0.25 0.25 0.28], 'YColor', [0.25 0.25 0.28], 'LineWidth', max(1, 1*s));
     try, axp.Toolbar.Visible = 'off'; catch, end
     hold(axp, 'on');
     xlim(axp, [0 P.mission.tEnd]); ylim(axp, [-1.3 1.35]);
@@ -253,22 +259,22 @@ if plt
         end
         patch(axp, [ph{k,2} ph{k,3} ph{k,3} ph{k,2}], [-1.3 -1.3 1.35 1.35], bc, 'EdgeColor', 'none');
         text(axp, (ph{k,2}+ph{k,3})/2, 1.52, ph{k,1}, 'Color', tc, 'FontName', 'Arial', ...
-            'FontWeight', 'bold', 'FontSize', 8, 'HorizontalAlignment', 'center');
+            'FontWeight', 'bold', 'FontSize', 8*s, 'HorizontalAlignment', 'center');
     end
-    xline(axp, P.mission.tCut, ':', 'Color', [0.4 0.4 0.4]);
-    plot(axp, out.t, out.pRef(:,3), '--', 'Color', 0.55*c.zLine, 'LineWidth', 0.9);
-    plot(axp, out.t, out.pRef(:,1), '--', 'Color', 0.55*c.xLine, 'LineWidth', 0.9);
-    plot(axp, out.t, out.pRef(:,2), '--', 'Color', 0.55*c.yLine, 'LineWidth', 0.9);
-    hZl = plot(axp, nan, nan, '-', 'Color', c.zLine, 'LineWidth', 2);
-    hXl = plot(axp, nan, nan, '-', 'Color', c.xLine, 'LineWidth', 2);
-    hYl = plot(axp, nan, nan, '-', 'Color', c.yLine, 'LineWidth', 2);
-    hRef = plot(axp, nan, nan, '--', 'Color', c.refLine, 'LineWidth', 0.9);
-    hCur = xline(axp, 0, '-', 'Color', [0.35 0.35 0.35], 'LineWidth', 1);
-    hZd = plot(axp, 0, 0, 'o', 'MarkerFaceColor', c.zLine, 'MarkerEdgeColor', 'w', 'MarkerSize', 6);
-    hXd = plot(axp, 0, 0, 'o', 'MarkerFaceColor', c.xLine, 'MarkerEdgeColor', 'w', 'MarkerSize', 6);
-    hYd = plot(axp, 0, 0, 'o', 'MarkerFaceColor', c.yLine, 'MarkerEdgeColor', 'w', 'MarkerSize', 6);
+    xline(axp, P.mission.tCut, ':', 'Color', [0.4 0.4 0.4], 'LineWidth', 1*s);
+    plot(axp, out.t, out.pRef(:,3), '--', 'Color', 0.55*c.zLine, 'LineWidth', 0.9*s);
+    plot(axp, out.t, out.pRef(:,1), '--', 'Color', 0.55*c.xLine, 'LineWidth', 0.9*s);
+    plot(axp, out.t, out.pRef(:,2), '--', 'Color', 0.55*c.yLine, 'LineWidth', 0.9*s);
+    hZl = plot(axp, nan, nan, '-', 'Color', c.zLine, 'LineWidth', 2*s);
+    hXl = plot(axp, nan, nan, '-', 'Color', c.xLine, 'LineWidth', 2*s);
+    hYl = plot(axp, nan, nan, '-', 'Color', c.yLine, 'LineWidth', 2*s);
+    hRef = plot(axp, nan, nan, '--', 'Color', c.refLine, 'LineWidth', 0.9*s);
+    hCur = xline(axp, 0, '-', 'Color', [0.35 0.35 0.35], 'LineWidth', 1*s);
+    hZd = plot(axp, 0, 0, 'o', 'MarkerFaceColor', c.zLine, 'MarkerEdgeColor', 'w', 'MarkerSize', round(6*s));
+    hXd = plot(axp, 0, 0, 'o', 'MarkerFaceColor', c.xLine, 'MarkerEdgeColor', 'w', 'MarkerSize', round(6*s));
+    hYd = plot(axp, 0, 0, 'o', 'MarkerFaceColor', c.yLine, 'MarkerEdgeColor', 'w', 'MarkerSize', round(6*s));
     legend(axp, [hZl hXl hYl hRef], {'z  altitude', 'x  lateral', 'y  forward', 'reference'}, ...
-        'Location', 'southwest', 'Box', 'off', 'FontSize', 8, 'Color', 'none', 'TextColor', c.text);
+        'Location', 'southwest', 'Box', 'off', 'FontSize', 8*s, 'Color', 'none', 'TextColor', c.text);
 end
 
 %% ---- per-frame update --------------------------------------------------------
@@ -357,4 +363,15 @@ end
 
 function s = texSci(v)
 ex = floor(log10(v)); s = sprintf('%.2f \\times 10^{%d}', v/10^ex, ex);
+end
+
+function h = createTextbox(fig, pos, str, col, s, varargin)
+args = varargin;
+for k = 1:2:numel(args)
+    if strcmpi(args{k}, 'FontSize') || strcmpi(args{k}, 'LineWidth')
+        args{k+1} = args{k+1} * s;
+    end
+end
+h = annotation(fig, 'textbox', pos, 'String', str, ...
+    'EdgeColor', 'none', 'Color', col, 'Margin', 0, args{:});
 end

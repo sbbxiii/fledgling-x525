@@ -1,7 +1,7 @@
 function S = x525VideoStyle()
 %X525VIDEOSTYLE  Look and layout of the dashboard video - edit this file.
 %
-%   Panels are stacked top to bottom in a 720x1280 (9:16) frame. Switch any
+%   Panels are stacked top to bottom in a 1080x1920 (9:16 Full HD) frame. Switch any
 %   panel off and the 3-D view grows to fill the freed space.
 %   Drone part colours live in params/x525Params.m (P.colors) because the
 %   Simscape model (Mechanics Explorer) uses the same colours.
