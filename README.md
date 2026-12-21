@@ -5,11 +5,11 @@
 [![License](https://img.shields.io/badge/License-Academic%20%2F%20Thesis-green.svg)]()
 [![Status](https://img.shields.io/badge/Status-Complete%20%26%20Locked-brightgreen.svg)]()
 
-A high-fidelity **6-DOF Multibody Digital Twin** of the **X525 V2 quadcopter** developed in **MATLAB & Simscape Multibody**. Built for control systems research, academic thesis documentation, and dynamic trajectory validation.
+A high-fidelity **6-DOF Multibody Digital Twin** built in **MATLAB & Simscape Multibody** for control systems research, academic thesis documentation, and dynamic trajectory validation. The current airframe is the **X525 V2 quadcopter**, and the pipeline can be swapped for other 3D CAD/URDF models.
 
 ### Demo Video
 
-https://github.com/sbbxiii/fledgling/raw/master/results/X525_cinematic_simscape.mp4
+https://github.com/sbbxiii/fledgling-x525/raw/master/results/X525_cinematic_simscape.mp4
 
 *(Full mission dashboard video: [`results/X525_mission_simscape.mp4`](results/X525_mission_simscape.mp4))*
 
