@@ -127,15 +127,15 @@ runX525Mission('engine', 'matlab', 'renderVideo', false, 'renderCinematic', fals
 
 ## 📊 Performance Benchmark (Simscape Flight)
 
-| Metric | Measured Value | Standard Limit | Status |
+| Metric | Measured | Target / Limit | Status |
 | :--- | :---: | :---: | :---: |
-| **RMS Position Error (Flight)** | **$3.8\text{ cm}$** | $< 10.0\text{ cm}$ | ✅ Optimal |
-| **Max Altitude Error (Hover)** | **$0.4\text{ cm}$** | $< 2.0\text{ cm}$ | ✅ Optimal |
-| **Landing Offset from Start** | **$0.1\text{ cm}$** | $< 1.0\text{ cm}$ | ✅ Centered |
-| **Max Roll Angle ($\phi$)** | **$11.79^\circ$** | $< 20.0^\circ$ | ✅ Stable |
-| **Max Pitch Angle ($\theta$)** | **$11.79^\circ$** | $< 20.0^\circ$ | ✅ Stable |
-| **Max Yaw Achieved ($\psi$)** | **$45.25^\circ$** | Setpoint: $45.0^\circ$ | ✅ Precise |
-| **Hover Rotor Speed ($\Omega_0$)** | **$466\text{ rad/s}$** ($4446\text{ rpm}$) | Safe limit: $800\text{ rad/s}$ | ✅ Balanced |
+| **RMS Position Error (Flight)** | **3.8 cm** | < 10.0 cm | ✅ Optimal |
+| **Max Altitude Error (Hover)** | **0.4 cm** | < 2.0 cm | ✅ Optimal |
+| **Landing Offset from Start** | **0.1 cm** | < 1.0 cm | ✅ Centered |
+| **Max Roll Angle (φ)** | **11.79°** | < 20.0° | ✅ Stable |
+| **Max Pitch Angle (θ)** | **11.79°** | < 20.0° | ✅ Stable |
+| **Max Yaw Achieved (ψ)** | **45.25°** | Setpoint: 45.0° | ✅ Precise |
+| **Hover Rotor Speed (Ω₀)** | **466 rad/s** (4,446 rpm) | Limit: 800 rad/s | ✅ Balanced |
 
 ---
 
