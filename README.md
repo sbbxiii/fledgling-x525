@@ -1,4 +1,4 @@
-# X525 Quadcopter Simscape Digital Twin & 6-DOF Flight Pipeline
+# Fledgling — X525 Quadcopter Simscape Digital Twin & 6-DOF Flight Pipeline
 
 [![MATLAB](https://img.shields.io/badge/MATLAB-R2024b%20%2F%20R2025b-orange.svg)](https://www.mathworks.com/products/matlab.html)
 [![Simscape Multibody](https://img.shields.io/badge/Simscape-Multibody-blue.svg)](https://www.mathworks.com/products/simscape-multibody.html)
@@ -6,6 +6,12 @@
 [![Status](https://img.shields.io/badge/Status-Complete%20%26%20Locked-brightgreen.svg)]()
 
 A high-fidelity **6-DOF Multibody Digital Twin** of the **X525 V2 quadcopter** developed in **MATLAB & Simscape Multibody**. Built for control systems research, academic thesis documentation, and dynamic trajectory validation.
+
+### Demo Video
+
+https://github.com/sbbxiii/fledgling/raw/master/results/X525_cinematic_simscape.mp4
+
+*(Full mission dashboard video: [`results/X525_mission_simscape.mp4`](results/X525_mission_simscape.mp4))*
 
 ---
 
