@@ -2,7 +2,7 @@
 
 [![MATLAB](https://img.shields.io/badge/MATLAB-R2024b%20%2F%20R2025b-orange.svg)](https://www.mathworks.com/products/matlab.html)
 [![Simscape Multibody](https://img.shields.io/badge/Simscape-Multibody-blue.svg)](https://www.mathworks.com/products/simscape-multibody.html)
-[![License](https://img.shields.io/badge/License-Academic%20%2F%20Thesis-green.svg)]()
+[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc/4.0/)
 [![Status](https://img.shields.io/badge/Status-Complete%20%26%20Locked-brightgreen.svg)]()
 
 A high-fidelity **6-DOF Multibody Digital Twin** built in **MATLAB & Simscape Multibody** for control systems research, academic thesis documentation, and dynamic trajectory validation. The current airframe is the **X525 V2 quadcopter**, and the pipeline can be swapped for other 3D CAD/URDF models.
@@ -83,9 +83,7 @@ X525_Quadcopter_Simscape/
 │
 ├── tools/
 │   ├── renderX525ThesisFigures.m   # High-resolution 300 DPI multi-angle renderer
-│   ├── x525_complete_project_guide.md # Comprehensive engineering handbook & log
-│   ├── decimateStl.m               # Mesh optimization utility
-│   └── step_to_stl.py              # CAD STEP-to-STL converter
+│   └── decimateStl.m               # Mesh optimization utility
 │
 └── results/                        # Generated simulation outputs
     ├── results_simscape.png        # 4-quadrant performance plot
@@ -139,6 +137,6 @@ runX525Mission('engine', 'matlab', 'renderVideo', false, 'renderCinematic', fals
 
 ---
 
-## 📜 References & Engineering Documentation
+## 📜 License
 
-* Full details on the equations of motion, aerodynamic derivation, Simscape Multibody joints, and parameter references are detailed in [`tools/x525_complete_project_guide.md`](tools/x525_complete_project_guide.md).
+Licensed under [CC BY-NC 4.0](LICENSE) — free to use, modify, and share for non-commercial purposes with attribution.
